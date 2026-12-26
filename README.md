@@ -1,5 +1,7 @@
 # Twiggy Genie — food ordering demo
 
+Your food on the way
+
 Dataset-backed FastAPI commerce API + Streamable HTTP MCP + browser chat and cart. Uses the **original supplied 120 restaurants, 3,000 dishes and 40 intents** with unchanged IDs. All orders are **simulations**; this is not affiliated with Swiggy.
 
 ## Web experience
