@@ -1,0 +1,9 @@
+services:
+  genie:
+    build: .
+    ports: ["8000:8000"]
+    environment:
+      GENIE_API_TOKEN: ${GENIE_API_TOKEN:-local-demo-token}
+    volumes: ["genie_storage:/code/storage"]
+volumes:
+  genie_storage:

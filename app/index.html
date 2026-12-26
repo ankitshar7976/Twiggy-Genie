@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff8f2">
+  <meta name="description" content="Discover local restaurants and find dishes that fit your taste with Twiggy Genie.">
+  <link rel="icon" href="data:,">
+  <title>Twiggy Genie | Food, your way</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #242323;
+      --muted: #77736f;
+      --line: #eee9e4;
+      --paper: #fff;
+      --canvas: #fffaf6;
+      --brand: #ed5a24;
+      --brand-dark: #c94314;
+      --green: #237b4b;
+      --shadow: 0 12px 36px #57250d0b;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--canvas); color: var(--ink); }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #ed5a2460; outline-offset: 2px; }
+    .topbar { position: sticky; z-index: 5; top: 0; display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 76px; padding: 12px max(24px, calc((100% - 1240px) / 2)); background: #fffefaed; border-bottom: 1px solid var(--line); backdrop-filter: blur(14px); }
+    .brand { display: flex; align-items: center; gap: 11px; color: var(--ink); text-decoration: none; font-size: 19px; font-weight: 850; letter-spacing: -.6px; white-space: nowrap; }
+    .brand-mark { display: grid; width: 40px; height: 40px; place-items: center; border-radius: 14px; background: var(--brand); color: white; font-size: 23px; }
+    .location { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 13px; }
+    .location select { max-width: 180px; padding: 9px 28px 9px 11px; border: 0; border-radius: 10px; background: #f7f3ef; color: var(--ink); font-weight: 700; }
+    .top-cart { display: none; border: 0; border-radius: 12px; padding: 10px 14px; background: var(--ink); color: white; font-weight: 750; }
+    .more-actions { position: relative; }
+    .more-toggle { display: grid; width: 40px; height: 40px; place-items: center; border: 1px solid var(--line); border-radius: 12px; background: white; color: var(--ink); font-size: 25px; line-height: 1; }
+    .more-menu { position: absolute; z-index: 12; top: calc(100% + 9px); right: 0; display: grid; width: 225px; gap: 3px; padding: 7px; border: 1px solid var(--line); border-radius: 14px; background: white; box-shadow: 0 14px 36px #57250d1c; }
+    .more-menu[hidden] { display: none; }
+    .more-menu a { display: flex; align-items: center; gap: 11px; padding: 11px 10px; border-radius: 9px; color: var(--ink); font-size: 13px; font-weight: 700; text-decoration: none; }
+    .more-menu a:hover, .more-menu a:focus-visible { background: #fff3e9; color: var(--brand-dark); }
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 28px; max-width: 1240px; margin: 0 auto; padding: 30px 24px 70px; }
+    .main { min-width: 0; }
+    .hero { position: relative; overflow: hidden; padding: clamp(24px, 5vw, 48px); border-radius: 26px; background: linear-gradient(115deg, #fff0e4, #fff7ec 58%, #ffe1c9); }
+    .hero:after { position: absolute; right: 4%; bottom: -82px; content: "🥡"; font-size: clamp(100px, 16vw, 190px); opacity: .8; transform: rotate(-12deg); pointer-events: none; }
+    .eyebrow { margin: 0 0 10px; color: var(--brand-dark); font-size: 12px; font-weight: 850; letter-spacing: 1.5px; text-transform: uppercase; }
+    h1 { max-width: 580px; margin: 0; font-size: clamp(34px, 5vw, 54px); line-height: 1.04; letter-spacing: -2.6px; }
+    .hero-copy { max-width: 510px; margin: 15px 0 22px; color: #665c54; font-size: 15px; line-height: 1.6; }
+    .search-row { position: relative; z-index: 1; display: flex; max-width: 690px; gap: 9px; }
+    .search-row input { flex: 1; min-width: 0; padding: 14px 16px; border: 1px solid #f1e5da; border-radius: 12px; background: white; }
+    .primary, .secondary, .quiet { border: 0; border-radius: 11px; padding: 12px 16px; font-weight: 750; }
+    .primary { background: var(--brand); color: white; }
+    .primary:hover { background: var(--brand-dark); }
+    .secondary { background: #fff0e7; color: var(--brand-dark); }
+    .quiet { padding: 8px 10px; background: #f7f3ef; color: var(--ink); }
+    .chat-hint { position: relative; z-index: 1; margin: 10px 0 0; color: #786b61; font-size: 12px; }
+    .filters { display: flex; align-items: center; gap: 10px; margin: 25px 0 12px; }
+    .filters select { padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: white; }
+    .diet-select { max-width: 155px; }
+    .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 14px; margin: 25px 0 14px; }
+    .section-heading h2 { margin: 0; font-size: 22px; letter-spacing: -.6px; }
+    .section-heading p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+    .cuisines { display: flex; gap: 9px; overflow-x: auto; padding: 2px 0 10px; scrollbar-width: thin; }
+    .chip { flex: 0 0 auto; border: 1px solid var(--line); border-radius: 999px; padding: 9px 14px; background: white; color: #57514c; font-size: 13px; font-weight: 700; }
+    .chip[aria-pressed="true"] { border-color: var(--brand); background: #fff0e7; color: var(--brand-dark); }
+    .restaurant-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .restaurant { overflow: hidden; border: 1px solid var(--line); border-radius: 17px; background: var(--paper); box-shadow: var(--shadow); }
+    .restaurant-top { display: flex; align-items: center; gap: 14px; padding: 17px 17px 12px; }
+    .food-icon { display: grid; flex: 0 0 58px; width: 58px; height: 58px; place-items: center; border-radius: 17px; background: linear-gradient(145deg, #fff0df, #ffe2ce); font-size: 31px; }
+    .restaurant h3 { margin: 0 0 5px; font-size: 16px; }
+    .restaurant-meta { color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .rating { display: inline-flex; align-items: center; gap: 4px; padding: 4px 7px; border-radius: 6px; background: #e9f5ed; color: var(--green); font-size: 12px; font-weight: 800; }
+    .restaurant-bottom { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 11px 17px 15px; border-top: 1px solid #f3efeb; }
+    .restaurant-bottom small { color: var(--muted); }
+    .restaurant-bottom button { padding: 8px 11px; }
+    .menu { padding: 0 17px 14px; }
+    .menu-title { display: flex; justify-content: space-between; align-items: center; margin: 4px 0 8px; }
+    .menu-title h4 { margin: 0; }
+    .menu-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid #f3efeb; }
+    .menu-item strong { display: block; font-size: 13px; }
+    .menu-item small { color: var(--muted); }
+    .menu-item .secondary { padding: 7px 10px; }
+    .dish-results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .dish-card { padding: 15px; border: 1px solid var(--line); border-radius: 14px; background: white; }
+    .dish-card h3 { margin: 0 0 7px; font-size: 15px; }
+    .dish-card p { margin: 0 0 11px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .dish-action { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .dish-action strong { font-size: 15px; }
+    .empty { grid-column: 1 / -1; padding: 25px; border: 1px dashed #ddd1c6; border-radius: 14px; color: var(--muted); text-align: center; }
+    .cart-panel { position: sticky; top: 96px; align-self: start; padding: 20px; border: 1px solid var(--line); border-radius: 20px; background: white; box-shadow: var(--shadow); }
+    .cart-title { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .cart-title h2 { margin: 0; font-size: 20px; }
+    .cart-count { min-width: 28px; padding: 5px 8px; border-radius: 999px; background: #fff0e7; color: var(--brand-dark); font-size: 12px; font-weight: 800; text-align: center; }
+    .cart-items { max-height: 42vh; overflow-y: auto; margin: 15px 0; }
+    .cart-line { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px; padding: 12px 0; border-bottom: 1px solid #f1eeea; }
+    .cart-line strong { display: block; font-size: 13px; }
+    .cart-line small { color: var(--muted); }
+    .cart-controls { display: flex; align-items: center; gap: 7px; }
+    .cart-controls button { display: grid; width: 28px; height: 28px; place-items: center; border: 1px solid var(--line); border-radius: 8px; background: white; color: var(--brand-dark); font-weight: 800; }
+    .cart-total { display: flex; justify-content: space-between; padding: 13px 0; font-weight: 800; }
+    .checkout { width: 100%; }
+    .cart-note, .fine-print { color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .cart-empty { padding: 22px 4px; color: var(--muted); font-size: 13px; text-align: center; }
+    .order-history { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); }
+    .order-history h2 { margin: 0; font-size: 18px; }
+    .order-list { max-height: 340px; overflow-y: auto; margin-top: 10px; }
+    .order-entry { padding: 12px 0; border-top: 1px solid #f1eeea; }
+    .order-entry-head { display: flex; justify-content: space-between; gap: 8px; align-items: start; }
+    .order-entry strong { font-size: 13px; }
+    .order-entry small { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; }
+    .order-entry p { margin: 8px 0; font-size: 12px; }
+    .order-detail { margin-top: 9px; padding: 10px; border-radius: 10px; background: #faf7f4; font-size: 12px; }
+    .order-detail-row { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; }
+    .side-section { margin-top: 18px; padding-top: 17px; border-top: 1px solid var(--line); }
+    .side-section h2 { margin: 0 0 9px; font-size: 18px; }
+    .side-section p, .side-section details { color: #5e5853; font-size: 12px; line-height: 1.55; }
+    .side-section p { margin: 7px 0; }
+    .side-section summary { padding: 7px 0; color: var(--ink); font-weight: 700; cursor: pointer; }
+    .side-section a { color: var(--brand-dark); font-weight: 700; }
+    .account-row { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid #f1eeea; font-size: 12px; }
+    .account-row span:first-child { color: var(--muted); }
+    .messages { max-height: 190px; overflow: auto; margin: 15px 0 0; padding: 12px; border-radius: 12px; background: #faf7f4; color: #514a44; font-size: 13px; line-height: 1.55; white-space: pre-wrap; }
+    .tool-log { margin: 10px 0; }
+    .tool-log summary { color: var(--muted); font-size: 12px; cursor: pointer; }
+    .tool-log pre { max-height: 130px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .notice { min-height: 20px; margin: 12px 0 0; color: var(--green); font-size: 13px; }
+    .notice.error { color: #b42318; }
+    .sr-only { position: absolute; overflow: hidden; width: 1px; height: 1px; padding: 0; border: 0; clip: rect(0,0,0,0); white-space: nowrap; }
+    @media (max-width: 920px) {
+      .layout { grid-template-columns: minmax(0, 1fr) 290px; gap: 18px; padding-inline: 18px; }
+      .restaurant-list { grid-template-columns: 1fr; }
+      .dish-results { grid-template-columns: 1fr; }
+      .topbar { padding-inline: 18px; }
+    }
+    @media (max-width: 700px) {
+      .topbar { min-height: 65px; gap: 8px; padding: 10px 14px; }
+      .brand { gap: 8px; font-size: 16px; }
+      .brand-mark { width: 36px; height: 36px; border-radius: 12px; font-size: 20px; }
+      .location { gap: 4px; font-size: 11px; }
+      .location select { max-width: 130px; padding: 8px 24px 8px 8px; font-size: 12px; }
+      .top-cart { display: block; padding: 9px 10px; font-size: 12px; }
+      .layout { display: flex; flex-direction: column; gap: 16px; padding: 16px 14px 110px; }
+      .hero { padding: 25px 20px; border-radius: 20px; }
+      .hero:after { right: -17px; bottom: -30px; font-size: 104px; opacity: .42; }
+      h1 { max-width: 390px; font-size: clamp(34px, 9vw, 46px); letter-spacing: -1.8px; }
+      .hero-copy { max-width: 310px; font-size: 14px; }
+      .search-row { flex-direction: column; max-width: none; }
+      .search-row .primary { min-height: 46px; }
+      .filters { gap: 8px; margin-top: 17px; }
+      .filters select { min-width: 0; flex: 1; padding: 10px 8px; font-size: 12px; }
+      .section-heading { margin-top: 22px; }
+      .section-heading h2 { font-size: 20px; }
+      .restaurant-list { grid-template-columns: 1fr; }
+      .dish-results { grid-template-columns: 1fr; }
+      .cart-panel { position: static; order: 2; padding: 16px; }
+      .cart-items { max-height: 240px; }
+      .checkout { position: fixed; z-index: 6; right: 14px; bottom: 12px; left: 14px; width: calc(100% - 28px); box-shadow: 0 6px 24px #57250d30; }
+      .messages { max-height: 150px; }
+    }
+    @media (max-width: 480px) {
+      .topbar { gap: 7px; padding-inline: 12px; }
+      .brand { gap: 0; }
+      .brand span:last-child, .cart-button-text { display: none; }
+      .brand-mark { width: 36px; height: 36px; }
+      .location select { max-width: 122px; }
+      .more-toggle { width: 36px; height: 38px; }
+      .top-cart { padding: 9px 10px; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .primary, .secondary, .chip { transition: background-color .15s ease, transform .15s ease; }
+      .primary:active, .secondary:active { transform: scale(.98); }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Twiggy Genie home"><span class="brand-mark" aria-hidden="true">🍲</span><span>Twiggy Genie</span></a>
+    <label class="location"><span aria-hidden="true">📍</span><span class="sr-only">Choose your city</span>
+      <select id="city" aria-label="Choose your city">
+        <option>Bengaluru</option><option>Mumbai</option><option>Delhi</option><option>Hyderabad</option><option>Chennai</option><option>Pune</option>
+      </select>
+    </label>
+    <div class="more-actions">
+      <button class="more-toggle" id="more-toggle" type="button" aria-label="More options" aria-haspopup="true" aria-expanded="false" aria-controls="more-menu">⋮</button>
+      <nav class="more-menu" id="more-menu" aria-label="Quick links" hidden>
+        <a href="#orders-section"><span aria-hidden="true">🧾</span>My orders</a>
+        <a href="#account-section"><span aria-hidden="true">👤</span>Account</a>
+        <a href="#support-section"><span aria-hidden="true">💬</span>Customer support</a>
+        <a href="#food-choices"><span aria-hidden="true">🥗</span>Food choices</a>
+      </nav>
+    </div>
+    <button class="top-cart" id="cart-jump" type="button">🛒 <span class="cart-button-text">Cart </span><span id="top-count">0</span></button>
+  </header>
+
+  <div class="layout">
+    <main class="main">
+      <section class="hero" aria-labelledby="hero-title">
+        <p class="eyebrow">Good food, no guesswork</p>
+        <h1 id="hero-title">Cravings, meet your match.</h1>
+        <p class="hero-copy">Tell Genie what sounds good. Find dishes and neighborhood favorites made for your taste.</p>
+        <form class="search-row" id="chat">
+          <label class="sr-only" for="prompt">Describe what you want to eat</label>
+          <input id="prompt" autocomplete="off" placeholder="Try “spicy veg under ₹300, no peanuts”" required>
+          <button class="primary" id="send" type="submit">Find my food <span aria-hidden="true">→</span></button>
+        </form>
+        <p class="chat-hint">Try a cuisine, budget, or dietary preference. Genie will show matching dishes.</p>
+        <div class="messages" id="messages" aria-live="polite">Your food search starts here. Results will appear below.</div>
+        <details class="tool-log"><summary>Search details</summary><pre id="calls"></pre></details>
+      </section>
+
+      <div class="filters" id="food-choices">
+        <label class="sr-only" for="diet">Dietary preference</label>
+        <select id="diet" class="diet-select"><option value="">All diets</option><option value="veg">Vegetarian</option><option value="jain">Jain</option><option value="nonveg">Non-vegetarian</option></select>
+        <label class="sr-only" for="restaurant-search">Search restaurants</label>
+        <input id="restaurant-search" type="search" placeholder="Search restaurants or cuisine" style="flex:1;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:white">
+      </div>
+
+      <section aria-labelledby="cuisine-title">
+        <div class="section-heading"><div><h2 id="cuisine-title">What are you craving?</h2><p>Pick a cuisine to explore nearby</p></div></div>
+        <div class="cuisines" id="cuisines" aria-label="Filter by cuisine"></div>
+      </section>
+
+      <section aria-labelledby="restaurant-title">
+        <div class="section-heading"><div><h2 id="restaurant-title">Restaurants near you</h2><p id="restaurant-count">Discover local favorites</p></div></div>
+        <div class="restaurant-list" id="restaurants" aria-live="polite"><div class="empty">Loading restaurants…</div></div>
+      </section>
+
+      <section id="matches-section" aria-labelledby="matches-title" hidden>
+        <div class="section-heading"><div><h2 id="matches-title">Picked for you</h2><p id="matches-count"></p></div></div>
+        <div class="dish-results" id="results"></div>
+      </section>
+    </main>
+
+    <aside class="cart-panel" id="cart-panel" aria-labelledby="cart-title">
+      <div class="cart-title"><h2 id="cart-title">Your basket</h2><span class="cart-count" id="cart-count">0</span></div>
+      <div class="cart-items" id="cart"><div class="cart-empty">Your basket is waiting for something delicious.</div></div>
+      <div class="cart-total"><span>Subtotal</span><span id="cart-total">₹0</span></div>
+      <button class="primary checkout" id="checkout" type="button">Review &amp; place demo order</button>
+      <button class="quiet" id="clear" type="button" style="width:100%;margin-top:8px">Clear basket</button>
+      <p class="notice" id="status" role="status"></p>
+      <p class="fine-print">Demo only. No real payment or delivery. Orders are simulated and require your confirmation.</p>
+      <section class="order-history" id="orders-section" aria-labelledby="orders-title">
+        <div class="cart-title"><h2 id="orders-title">Order history</h2><button class="quiet" id="orders-refresh" type="button">Refresh</button></div>
+        <div class="order-list" id="orders-list" aria-live="polite"><div class="cart-empty">Loading your orders…</div></div>
+      </section>
+      <section class="side-section" id="account-section" aria-labelledby="account-title">
+        <h2 id="account-title">Account</h2>
+        <p>Demo profile · sign-in and profile sync are not enabled.</p>
+        <div class="account-row"><span>City</span><strong id="account-city">Bengaluru</strong></div>
+        <div class="account-row"><span>Diet</span><strong id="account-diet">All diets</strong></div>
+        <div class="account-row"><span>Cuisine</span><strong id="account-cuisine">All cuisines</strong></div>
+        <p><a href="#food-choices">Update food choices</a></p>
+      </section>
+      <section class="side-section" id="support-section" aria-labelledby="support-title">
+        <h2 id="support-title">Customer support</h2>
+        <details><summary>Is this a real order?</summary><p>No. Orders in this demo are simulated; no restaurant receives them.</p></details>
+        <details><summary>Can I pay in the app?</summary><p>Payment is not connected. No money is charged.</p></details>
+        <details><summary>How do I find an order?</summary><p>Open My orders to see the order list and item details.</p></details>
+        <p>This demo has no live support team.</p>
+      </section>
+    </aside>
+  </div>
+
+  <script>
+    "use strict";
+    const token = __GENIE_API_TOKEN__;
+    const user = "demo-user";
+    const headers = { Authorization: "Bearer " + token, "X-User-ID": user, "Content-Type": "application/json" };
+    const cuisineIcons = { "Biryani": "🍛", "Chinese": "🥡", "Desserts": "🍰", "Healthy": "🥗", "North Indian": "🫓", "Seafood": "🍤", "South Indian": "🥘", "Street Food": "🌮" };
+    const state = { restaurants: [], cuisine: "", cart: { items: [], total: 0 }, busy: false };
+    const $ = (selector) => document.querySelector(selector);
+    const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
+    const money = (amount) => "₹" + Number(amount || 0).toLocaleString("en-IN");
+
+    async function api(path, method = "GET", body) {
+      const response = await fetch(path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.detail || "Request failed (" + response.status + ")");
+      return data;
+    }
+
+    function setNotice(message, isError = false) {
+      const notice = $("#status");
+      notice.textContent = message;
+      notice.classList.toggle("error", isError);
+    }
+
+    function renderCuisines() {
+      const cuisines = [...new Set(state.restaurants.map((restaurant) => restaurant.cuisine))].sort();
+      $("#cuisines").innerHTML = ["All", ...cuisines].map((cuisine) => {
+        const selected = (cuisine === "All" && !state.cuisine) || cuisine === state.cuisine;
+        const label = cuisine === "All" ? "✨ All cuisines" : (cuisineIcons[cuisine] || "🍽️") + " " + cuisine;
+        return `<button type="button" class="chip" data-cuisine="${esc(cuisine === "All" ? "" : cuisine)}" aria-pressed="${selected}">${esc(label)}</button>`;
+      }).join("");
+    }
+
+    function visibleRestaurants() {
+      const query = $("#restaurant-search").value.trim().toLowerCase();
+      const city = $("#city").value.toLowerCase();
+      return state.restaurants.filter((restaurant) => restaurant.city.toLowerCase() === city &&
+        (!state.cuisine || restaurant.cuisine === state.cuisine) &&
+        (!query || `${restaurant.name} ${restaurant.cuisine} ${restaurant.city}`.toLowerCase().includes(query)));
+    }
+
+    function renderRestaurants() {
+      const restaurants = visibleRestaurants();
+      $("#restaurant-count").textContent = `${restaurants.length} places in ${$("#city").value}`;
+      if (!restaurants.length) {
+        $("#restaurants").innerHTML = '<div class="empty">No places found. Try another cuisine or search.</div>';
+        return;
+      }
+      $("#restaurants").innerHTML = restaurants.map((restaurant) => `
+        <article class="restaurant">
+          <div class="restaurant-top">
+            <div class="food-icon" aria-hidden="true">${esc(cuisineIcons[restaurant.cuisine] || "🍽️")}</div>
+            <div style="min-width:0;flex:1">
+              <h3>${esc(restaurant.name)}</h3>
+              <div class="restaurant-meta">${esc(restaurant.cuisine)} · ${esc(restaurant.city)}</div>
+              <div class="restaurant-meta">${restaurant.is_open ? "Freshly made favorites" : "Check back when we reopen"}</div>
+            </div>
+            <span class="rating" aria-label="Rated ${esc(restaurant.rating)} out of 5">★ ${esc(restaurant.rating)}</span>
+          </div>
+          <div class="restaurant-bottom">
+            <small>${restaurant.is_open ? "Open now" : "Currently closed"} · ${esc(restaurant.open_hours || "Hours vary")}</small>
+            <button type="button" class="secondary" data-menu="${esc(restaurant.id)}">View menu</button>
+          </div>
+          <div class="menu" id="menu-${esc(restaurant.id)}" hidden></div>
+        </article>`).join("");
+    }
+
+    async function loadRestaurants() {
+      $("#restaurants").innerHTML = '<div class="empty">Finding local favorites…</div>';
+      try {
+        state.restaurants = await api("/restaurants?city=" + encodeURIComponent($("#city").value));
+        renderCuisines();
+        renderRestaurants();
+      } catch (error) {
+        $("#restaurants").innerHTML = `<div class="empty">We couldn't load restaurants. ${esc(error.message)} <button type="button" class="secondary" id="retry-restaurants">Try again</button></div>`;
+      }
+    }
+
+    async function showMenu(button) {
+      const restaurantId = button.dataset.menu;
+      const panel = $("#menu-" + CSS.escape(restaurantId));
+      if (!panel.hidden) {
+        panel.hidden = true;
+        button.textContent = "View menu";
+        return;
+      }
+      button.disabled = true;
+      button.textContent = "Loading…";
+      try {
+        const data = await api("/restaurants/" + encodeURIComponent(restaurantId) + "/menu");
+        const diet = $("#diet").value;
+        const dishes = data.dishes.filter((dish) => diet === "veg" ? dish.veg_type === "veg" :
+          diet === "nonveg" ? dish.veg_type === "nonveg" :
+          diet === "jain" ? dish.veg_type === "veg" && dish.jain_friendly : true);
+        panel.innerHTML = `<div class="menu-title"><h4>Popular dishes</h4><small>${dishes.length} items</small></div>` +
+          (dishes.length ? dishes.slice(0, 8).map((dish) => `<div class="menu-item">
+            <div><strong>${esc(dish.name)}</strong><small>${dish.veg_type === "veg" ? "🟢 Veg" : "🔴 Non-veg"} · ${money(dish.price)}</small></div>
+            <button type="button" class="secondary" data-add="${esc(dish.id)}" data-restaurant="${esc(restaurantId)}" aria-label="Add ${esc(dish.name)} to basket"${data.restaurant.is_open ? "" : " disabled"}>Add</button>
+          </div>`).join("") : '<p class="restaurant-meta">No menu items match this dietary preference.</p>') +
+          (dishes.length > 8 ? '<small>Showing 8 menu highlights</small>' : "");
+        panel.hidden = false;
+        button.textContent = "Hide menu";
+      } catch (error) {
+        setNotice("Couldn't load this menu: " + error.message, true);
+        button.textContent = "Try menu again";
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    function renderDishes(items) {
+      const section = $("#matches-section");
+      section.hidden = false;
+      $("#matches-count").textContent = `${items.length} matching ${items.length === 1 ? "dish" : "dishes"}`;
+      $("#results").innerHTML = items.length ? items.map((dish) => `
+        <article class="dish-card">
+          <h3>${dish.veg_type === "veg" ? "🟢 " : "🔴 "}${esc(dish.name)}</h3>
+          <p>${esc(dish.restaurant_name)} · ${esc(dish.city)}<br>Spice ${esc(dish.spice_level)}/5 · Allergens: ${esc(dish.allergens.join(", ") || "none listed")}</p>
+          <div class="dish-action"><strong>${money(dish.price)}</strong><button type="button" class="secondary" data-add="${esc(dish.id)}" data-restaurant="${esc(dish.restaurant_id)}">Add to basket</button></div>
+        </article>`).join("") : '<div class="empty">No dishes matched. Try a different budget or preference.</div>';
+    }
+
+    async function refreshCart() {
+      state.cart = await api("/cart");
+      const count = state.cart.items.reduce((sum, item) => sum + item.quantity, 0);
+      $("#cart-count").textContent = count;
+      $("#top-count").textContent = count;
+      $("#cart-total").textContent = money(state.cart.total);
+      $("#cart").innerHTML = state.cart.items.length ? state.cart.items.map((item) => `
+        <div class="cart-line">
+          <div><strong>${esc(item.dish.name)}</strong><small>${esc(item.dish.restaurant_id)} · ${money(item.line_total)}</small></div>
+          <div class="cart-controls">
+            <button type="button" data-remove="${esc(item.dish.id)}" aria-label="Remove one ${esc(item.dish.name)}">−</button>
+            <span aria-label="Quantity ${item.quantity}">${item.quantity}</span>
+            <button type="button" data-add="${esc(item.dish.id)}" aria-label="Add one ${esc(item.dish.name)}">+</button>
+          </div>
+        </div>`).join("") : '<div class="cart-empty">Your basket is waiting for something delicious.</div>';
+    }
+
+    async function refreshOrders() {
+      const container = $("#orders-list");
+      try {
+        const orders = await api("/orders");
+        container.innerHTML = orders.length ? orders.map((order) => `
+          <article class="order-entry">
+            <div class="order-entry-head"><div><strong>Order #${esc(order.order_id)}</strong><small>${esc(order.created)} · ${esc(order.status)}</small></div><span class="rating">Demo</span></div>
+            <p>${order.item_count} ${order.item_count === 1 ? "item" : "items"} · ${money(order.total)}</p>
+            <button type="button" class="quiet" data-order="${esc(order.order_id)}">View details</button>
+            <div class="order-detail" id="order-detail-${esc(order.order_id)}" hidden></div>
+          </article>`).join("") : '<div class="cart-empty">No orders yet. Your placed orders will show here.</div>';
+      } catch (error) {
+        container.innerHTML = `<div class="cart-empty">Could not load order history: ${esc(error.message)} <button type="button" class="quiet" id="orders-retry">Try again</button></div>`;
+      }
+    }
+
+    async function showOrderDetails(button) {
+      const orderId = button.dataset.order;
+      const detail = $("#order-detail-" + CSS.escape(orderId));
+      if (!detail.hidden) {
+        detail.hidden = true;
+        button.textContent = "View details";
+        return;
+      }
+      button.disabled = true;
+      button.textContent = "Loading…";
+      try {
+        const order = await api("/orders/" + encodeURIComponent(orderId));
+        detail.innerHTML = `<strong>Order status: ${esc(order.status)}</strong>` +
+          order.items.map((item) => `<div class="order-detail-row"><span>${esc(item.dish.name)} × ${item.quantity}</span><span>${money(item.line_total)}</span></div>`).join("") +
+          `<div class="order-detail-row"><strong>Total</strong><strong>${money(order.total)}</strong></div>` +
+          '<small>Simulated order · no payment or delivery</small>';
+        detail.hidden = false;
+        button.textContent = "Hide details";
+      } catch (error) {
+        setNotice("Couldn't load order details: " + error.message, true);
+        button.textContent = "Try again";
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    async function addDish(dishId, restaurantId) {
+      const currentRestaurant = state.cart.items[0]?.dish.restaurant_id;
+      if (currentRestaurant && restaurantId && currentRestaurant !== restaurantId) {
+        setNotice("Demo orders can contain one restaurant at a time. Clear your basket to switch restaurants.", true);
+        return;
+      }
+      try {
+        await api("/cart/items", "POST", { dish_id: dishId, quantity: 1 });
+        await refreshCart();
+        setNotice("Added to your basket.");
+      } catch (error) {
+        setNotice(error.message, true);
+      }
+    }
+
+    async function submitSearch(event) {
+      event.preventDefault();
+      if (state.busy) return;
+      const message = $("#prompt").value.trim();
+      if (!message) return;
+      state.busy = true;
+      $("#send").disabled = true;
+      $("#send").textContent = "Searching…";
+      $("#messages").textContent += `\nYou: ${message}\n`;
+      $("#calls").textContent = "";
+      try {
+        const response = await fetch("/chat/stream", {
+          method: "POST",
+          headers,
+          body: JSON.stringify({ message, profile: { city: $("#city").value, diet: $("#diet").value } })
+        });
+        if (!response.ok) {
+          const error = await response.json().catch(() => ({}));
+          throw new Error(error.detail || "Search failed (" + response.status + ")");
+        }
+        if (!response.body) throw new Error("Streaming is unavailable in this browser.");
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+        let foundResults = false;
+        while (true) {
+          const { value, done } = await reader.read();
+          buffer += decoder.decode(value || new Uint8Array(), { stream: !done });
+          const chunks = buffer.split(/\r?\n\r?\n/);
+          buffer = chunks.pop() || "";
+          for (const chunk of chunks) {
+            const eventName = chunk.match(/^event:\s*(.+)$/m)?.[1];
+            const dataLine = chunk.split(/\r?\n/).find((line) => line.startsWith("data:"));
+            if (!dataLine) continue;
+            const payload = JSON.parse(dataLine.slice(5).trim());
+            if (eventName === "tool_call") $("#calls").textContent += JSON.stringify(payload, null, 2) + "\n";
+            if (eventName === "tool_result") {
+              renderDishes(payload.items || []);
+              foundResults = true;
+            }
+            if (eventName === "message") $("#messages").textContent += "Genie: " + payload.text + "\n";
+          }
+          if (done) break;
+        }
+        if (!foundResults) throw new Error("Search ended without results. Please try again.");
+        $("#prompt").value = "";
+        $("#matches-section").scrollIntoView({ behavior: "smooth", block: "start" });
+      } catch (error) {
+        $("#messages").textContent += "Genie: " + error.message + "\n";
+      } finally {
+        state.busy = false;
+        $("#send").disabled = false;
+        $("#send").innerHTML = 'Find my food <span aria-hidden="true">→</span>';
+      }
+    }
+
+    $("#chat").addEventListener("submit", submitSearch);
+    const moreToggle = $("#more-toggle");
+    const moreMenu = $("#more-menu");
+    function closeMoreMenu(restoreFocus = false) {
+      moreMenu.hidden = true;
+      moreToggle.setAttribute("aria-expanded", "false");
+      if (restoreFocus) moreToggle.focus();
+    }
+    moreToggle.addEventListener("click", () => {
+      const isOpening = moreMenu.hidden;
+      moreMenu.hidden = !isOpening;
+      moreToggle.setAttribute("aria-expanded", String(isOpening));
+      if (isOpening) moreMenu.querySelector("a").focus();
+    });
+    moreMenu.addEventListener("click", (event) => {
+      if (event.target.closest("a")) closeMoreMenu();
+    });
+    document.addEventListener("click", (event) => {
+      if (!event.target.closest(".more-actions")) closeMoreMenu();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !moreMenu.hidden) closeMoreMenu(true);
+    });
+    function renderAccountSummary() {
+      $("#account-city").textContent = $("#city").value;
+      $("#account-diet").textContent = $("#diet").selectedOptions[0].textContent;
+      $("#account-cuisine").textContent = state.cuisine || "All cuisines";
+    }
+    $("#city").addEventListener("change", () => {
+      state.cuisine = "";
+      renderCuisines();
+      loadRestaurants();
+      renderAccountSummary();
+    });
+    $("#diet").addEventListener("change", () => {
+      $("#restaurants").querySelectorAll("[data-menu]").forEach((button) => {
+        if (button.textContent === "Hide menu") {
+          $("#menu-" + CSS.escape(button.dataset.menu)).hidden = true;
+          button.textContent = "View menu";
+        }
+      });
+      renderAccountSummary();
+    });
+    $("#restaurant-search").addEventListener("input", renderRestaurants);
+    $("#cuisines").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-cuisine]");
+      if (!button) return;
+      state.cuisine = button.dataset.cuisine;
+      renderCuisines();
+      renderRestaurants();
+      renderAccountSummary();
+    });
+    $("#restaurants").addEventListener("click", async (event) => {
+      const retry = event.target.closest("#retry-restaurants");
+      if (retry) return loadRestaurants();
+      const button = event.target.closest("[data-menu]");
+      if (button) await showMenu(button);
+      const add = event.target.closest("[data-add]");
+      if (add) await addDish(add.dataset.add, add.dataset.restaurant);
+    });
+    $("#results").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-add]");
+      if (button) addDish(button.dataset.add, button.dataset.restaurant);
+    });
+    $("#cart").addEventListener("click", async (event) => {
+      const add = event.target.closest("[data-add]");
+      const remove = event.target.closest("[data-remove]");
+      if (add) await addDish(add.dataset.add, state.cart.items.find((item) => item.dish.id === add.dataset.add)?.dish.restaurant_id);
+      if (remove) {
+        try {
+          await api("/cart/items/" + encodeURIComponent(remove.dataset.remove), "DELETE");
+          await refreshCart();
+          setNotice("Basket updated.");
+        } catch (error) { setNotice(error.message, true); }
+      }
+    });
+    $("#clear").addEventListener("click", async () => {
+      try { await api("/cart", "DELETE"); await refreshCart(); setNotice("Basket cleared."); }
+      catch (error) { setNotice(error.message, true); }
+    });
+    $("#orders-list").addEventListener("click", async (event) => {
+      if (event.target.closest("#orders-retry")) return refreshOrders();
+      const button = event.target.closest("[data-order]");
+      if (button) await showOrderDetails(button);
+    });
+    $("#orders-refresh").addEventListener("click", refreshOrders);
+    $("#checkout").addEventListener("click", async () => {
+      if (!state.cart.items.length) { setNotice("Add something to your basket first.", true); return; }
+      if (!window.confirm("Place this simulated order? Payment is not connected; no money will be charged.")) return;
+      $("#checkout").disabled = true;
+      try {
+        const order = await api("/orders", "POST", { confirm: true });
+        await refreshCart();
+        await refreshOrders();
+        setNotice(`Demo order #${order.order_id} placed. Subtotal ${money(order.total)}.`);
+      } catch (error) { setNotice(error.message, true); }
+      finally { $("#checkout").disabled = false; }
+    });
+    $("#cart-jump").addEventListener("click", () => $("#cart-panel").scrollIntoView({ behavior: "smooth", block: "center" }));
+    renderAccountSummary();
+
+    Promise.all([loadRestaurants(), refreshCart(), refreshOrders()]).catch((error) => setNotice("Could not load your basket: " + error.message, true));
+  </script>
+</body>
+</html>
