@@ -26,15 +26,13 @@ From the outer `twiggy_genie1` folder, you can also start the server manually:
 py -3.11 -m uvicorn --app-dir .\twiggy-genie-github-demo\twiggy-genie app.main:app --reload
 ```
 
-## Public demo deployment (Render)
+## Free demo deployment (Render)
 
-The included `render.yaml` configures a Docker web service, generated API token, health check, and persistent disk for the SQLite database. The MCP endpoint is disabled on this public deployment; it remains enabled by default for local development.
+The included `render.yaml` configures a free native-Python web service, generated API token, `/health` check, and MCP disabled. To deploy, create a new Blueprint in Render and select this GitHub repository; Render reads `render.yaml`. Review the plan before deploying, then use the `onrender.com` URL Render provides after the health check passes.
 
-1. Push the contents of the `twiggy-genie` project folder to a GitHub repository.
-2. In Render, create a new Blueprint and select that repository. Render will read `render.yaml`; apply the Blueprint to create the service.
-3. Wait for the service health check to pass, then open its `onrender.com` URL from your laptop or mobile device.
+Free Render services may spin down after 15 minutes without traffic and can take about a minute to start again. Their filesystem is temporary, so the SQLite cart and order data can be lost when the service sleeps, restarts, or redeploys. This free configuration cannot guarantee uninterrupted availability or persistent data through a specific date. Use a paid service with a persistent disk if those guarantees are required.
 
-The persistent disk requires a paid Render instance. This is still a public demo: orders are simulations, and the app does not provide production user authentication, real payment, or delivery. Do not enter real personal or payment information.
+This is still a public demo: orders are simulations, and the app does not provide production user authentication, real payment, or delivery. Do not enter real personal or payment information.
 
 ## API
 
