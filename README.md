@@ -51,4 +51,4 @@ curl -X POST http://localhost:8000/search -H 'Authorization: Bearer local-demo-t
 
 ## GitHub and deployment
 
-Create a new GitHub repo, then from the project directory run `git init && git add . && git commit -m "Initial Genie demo" && git branch -M main && git remote add origin YOUR_REPO_URL && git push -u origin main`. On a Docker-compatible host configure a persistent volume mounted to `/code/storage`, set `GENIE_API_TOKEN`, and do not expose the MCP endpoint to untrusted users until OAuth authorization is implemented. Test locally with `pytest -q`.
+Create a new GitHub repo, then from the project directory run `git init && git add . && git commit -m "Initial Genie demo" && git branch -M main && git remote add origin YOUR_REPO_URL && git push -u origin main`. On a Docker-compatible host configure a persistent volume mounted to `/code/storage`, set `GENIE_API_TOKEN`, and do not expose the MCP endpoint to untrusted users until OAuth authorization is implemented. Test locally with `python -m pytest -q`.
